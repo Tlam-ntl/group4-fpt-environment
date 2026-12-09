@@ -46,6 +46,10 @@ export function parseVideoEmbedUrl(rawInput: string): VideoEmbedResult {
     };
   }
 
+  if (parsed.protocol === 'blob:') {
+    return { kind: 'video', embedUrl: trimmed, provider: 'Local File' };
+  }
+
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     return {
       kind: 'invalid',

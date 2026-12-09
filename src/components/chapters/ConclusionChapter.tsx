@@ -49,7 +49,7 @@ export function ConclusionChapter() {
             {RECOMMENDATIONS.map((rec, idx) => (
               <li
                 key={rec.title}
-                className="py-3 border-b border-[rgba(20,20,20,0.18)] flex flex-col gap-1"
+                className="py-3 border-b border-[rgba(20,20,20,0.18)] last:border-b-0 last:pb-0 flex flex-col gap-1"
               >
                 <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#1F3FB0]">
                   0{idx + 1}. {rec.title}
@@ -63,29 +63,14 @@ export function ConclusionChapter() {
 
       <div className="mask">
         <div className="rise chapter-section">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="chapter-kicker">Contribution Log (Editable Task Table)</span>
-            <button
-              type="button"
-              className="editorial-btn"
-              onClick={() => setEntries(DEFAULT_CONTRIBUTION_LOG)}
-            >
-              Reset Table
-            </button>
-          </div>
-          <p className="editorial-sub">
-            Pre-populated with all four team members. Record assigned tasks, deliverables, and
-            status below—changes save automatically in your browser.
-          </p>
+          <span className="chapter-kicker">Contribution Log</span>
 
           <div className="overflow-x-auto">
             <table className="hairline-table">
               <thead>
                 <tr>
-                  <th className="w-[24%]">Member</th>
-                  <th className="w-[32%]">Assigned Tasks</th>
-                  <th className="w-[26%]">Deliverable</th>
-                  <th className="w-[18%]">Status</th>
+                  <th className="w-[30%]">Member</th>
+                  <th className="w-[70%]">Contribution Log</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,36 +85,10 @@ export function ConclusionChapter() {
                         rows={3}
                         value={entry.tasks}
                         onChange={(e) => handleUpdate(entry.id, { tasks: e.target.value })}
-                        placeholder="Record specific task..."
-                        aria-label={`Tasks for ${entry.name}`}
+                        placeholder="Nhập nhiệm vụ / đóng góp..."
+                        aria-label={`Contribution log for ${entry.name}`}
                         className="editorial-input resize-y min-h-[68px] leading-snug"
                       />
-                    </td>
-                    <td>
-                      <textarea
-                        rows={3}
-                        value={entry.deliverable}
-                        onChange={(e) => handleUpdate(entry.id, { deliverable: e.target.value })}
-                        placeholder="Output / section..."
-                        aria-label={`Deliverable for ${entry.name}`}
-                        className="editorial-input resize-y min-h-[68px] leading-snug"
-                      />
-                    </td>
-                    <td>
-                      <select
-                        value={entry.status}
-                        onChange={(e) =>
-                          handleUpdate(entry.id, {
-                            status: e.target.value as ContributionEntry['status'],
-                          })
-                        }
-                        aria-label={`Status for ${entry.name}`}
-                        className="editorial-select"
-                      >
-                        <option value="Planned">Planned</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                      </select>
                     </td>
                   </tr>
                 ))}
@@ -146,15 +105,9 @@ export function ConclusionChapter() {
             {RESEARCH_MATERIALS.map((mat) => (
               <li key={mat}>
                 <span>{mat}</span>
-                <small>Appendix</small>
               </li>
             ))}
           </ul>
-          <ol className="list-decimal pl-5 m-0 mt-2 flex flex-col gap-1.5 text-[13px] text-[#6D6A63] leading-relaxed">
-            {REFERENCES.map((ref) => (
-              <li key={ref}>{ref}</li>
-            ))}
-          </ol>
         </div>
       </div>
     </>

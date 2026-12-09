@@ -48,6 +48,10 @@ test('parseVideoEmbedUrl converts YouTube, Vimeo, and Google Drive links', () =>
   const mp4 = parseVideoEmbedUrl('https://example.com/documentary.mp4');
   assert.equal(mp4.kind, 'video');
   assert.equal(mp4.provider, 'Direct Video');
+
+  const blobVid = parseVideoEmbedUrl('blob:http://localhost:3000/some-guid');
+  assert.equal(blobVid.kind, 'video');
+  assert.equal(blobVid.provider, 'Local File');
 });
 
 test('parseVideoEmbedUrl rejects unsafe or empty URLs', () => {

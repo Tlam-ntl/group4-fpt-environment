@@ -15,10 +15,6 @@ export function MethodsChapter() {
               <span>Sample Size &amp; Design</span>
               <small>{RESEARCH_METHODS_OVERVIEW.sampleSize}</small>
             </li>
-            <li>
-              <span>Survey Distribution</span>
-              <small>86% Peer Network · 7% Official Web · 7% TikTok</small>
-            </li>
           </ul>
 
           <div className="pt-4 flex flex-col gap-2">
@@ -30,7 +26,7 @@ export function MethodsChapter() {
 
       <div className="mask">
         <div className="rise chapter-section">
-          <span className="chapter-kicker">Bilingual Interview Questions (EN / VI)</span>
+          <span className="chapter-kicker">Interview Questions</span>
           <ol className="list-none p-0 m-0 flex flex-col">
             {INTERVIEW_QUESTIONS.map((q) => (
               <li

@@ -181,43 +181,43 @@ export const RESEARCH_TOPIC = {
   initialObservation:
     'Across FPT University study areas, dormitories, and shared waste stations, broken charging cables, worn-out earphones, spent batteries, and obsolete accessories frequently accumulate in desk drawers or end up mixed into ordinary plastic trash bins. Although tech-savvy students upgrade accessories regularly, visible dedicated e-waste drop-off points remain scarce on daily campus routes.',
   introduction:
-    'Rapid hardware turnover among university students generates a steady stream of small-scale electronic waste (e-waste) such as cables, batteries, earphones, circuit boards, and aging phones. While toxic components like lead, lithium, and cadmium require specialized recycling, convenience and habit often dictate disposal. This study examines the gap between what FPT University students know about responsible e-waste management and how they actually store, discard, or repurpose unwanted electronics.',
+    'Rapid hardware turnover among university students generates a steady stream of small-scale electronic waste (e-waste) such as cables, batteries, earphones. While toxic components like lead, lithium, and cadmium require specialized recycling, convenience and habit often dictate disposal. This study examines the gap between what FPT University students know about responsible e-waste management and how they actually store, discard, or repurpose unwanted electronics.',
 };
 
 export const RESEARCH_METHODS_OVERVIEW = {
   scope: 'FPT University Students (Undergraduate cohorts across campus & dormitories)',
   sampleSize: '43 Survey Responses + Follow-up Qualitative Interviews',
   collectionExplanation:
-    'Data was collected in two complementary stages. First, a structured Google Forms survey ("Rác thải công nghệ") gathered 43 quantitative responses via peer networks (86%), official university channels (7%), and TikTok (7%) to map which items students discard or hoard, replacement frequency, and preferred disposal strategies. Second, five bilingual (English & Vietnamese) semi-structured interview questions probed students’ mental associations with e-waste, concrete disposal habits over the past year, awareness of local/campus collection points, behavioral barriers, and campus facilities that would encourage proper recycling.',
+    'Data was collected in two complementary stages. First, a structured Google Forms survey ("Rác thải công nghệ") gathered 43 quantitative responses via peer networks (86%), official university channels (7%), and TikTok (7%) to map which items students discard or hoard, replacement frequency, and preferred disposal strategies. Second, five semi-structured interview questions probed students’ mental associations with e-waste, concrete disposal habits over the past year, awareness of local/campus collection points, behavioral barriers, and campus facilities that would encourage proper recycling.',
 };
 
 export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
   {
-    number: 'Q1',
+    number: 'Question 1',
     en: 'What comes to your mind when you hear "e-waste," and why shouldn\'t it go into regular trash bins?',
     vi: 'Bạn nghĩ đến gì khi nghe về "rác thải điện tử", và tại sao không nên vứt chúng vào thùng rác thường?',
     purpose: '',
   },
   {
-    number: 'Q2',
+    number: 'Question 2',
     en: 'Over the past year, how have you handled your broken or unwanted tech devices (like old phones, cables, earphones, or batteries)?',
     vi: 'Trong năm qua, bạn đã xử lý các thiết bị công nghệ cũ/hỏng như điện thoại, dây sạc, tai nghe, pin... như thế nào?',
     purpose: '',
   },
   {
-    number: 'Q3',
+    number: 'Question 3',
     en: 'Do you know any e-waste collection points or recycling programs near your home or on the FPTU campus?',
     vi: 'Bạn có biết điểm thu gom hay chương trình tái chế rác thải điện tử nào gần nhà hoặc trong trường FPT không?',
     purpose: '',
   },
   {
-    number: 'Q4',
+    number: 'Question 4',
     en: 'What are the biggest barriers stopping you from recycling or properly disposing of old electronics?',
     vi: 'Rào cản lớn nhất khiến bạn ngại hoặc chưa xử lý/tái chế đồ điện tử cũ đúng cách là gì?',
     purpose: '',
   },
   {
-    number: 'Q5',
+    number: 'Question 5',
     en: 'What facilities or activities at FPT University would motivate students to dispose of e-waste properly?',
     vi: 'Cơ sở vật chất hoặc hoạt động nào tại ĐH FPT sẽ thúc đẩy sinh viên xử lý rác thải điện tử đúng cách hơn?',
     purpose: '',
@@ -344,17 +344,11 @@ export const RECOMMENDATIONS = [
   },
 ];
 
-export const REFERENCES = [
-  'Forti, V., Baldé, C. P., Kuehr, R., & Bel, G. (2024). The Global E-waste Monitor 2024. UNITAR & ITU.',
-  'Vietnam Recycles (Việt Nam Tái Chế). Guidelines for safe household electronic waste collection and battery handling in Vietnam.',
-  'Ministry of Natural Resources and Environment (MONRE). Extended Producer Responsibility (EPR) implementation roadmap for electrical and electronic equipment.',
-  'FPT University Student Survey ("Rác thải công nghệ"), Group 4 Primary Dataset (43), 2026.',
-];
+export const REFERENCES: string[] = [];
 
 export const RESEARCH_MATERIALS = [
-  'Bilingual Interview Protocol (5 semi-structured EN/VI questions)',
+  'Interview Protocol (5 questions)',
   'Google Forms Quantitative Questionnaire ("Rác thải công nghệ", 43 responses)',
-  'Survey Chart Export Set (6 statistical pie-chart visual records)',
   'Campus Field Observation Notes & Documentary Footage',
 ];
 

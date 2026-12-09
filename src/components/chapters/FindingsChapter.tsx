@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { SURVEY_CHARTS, type SurveyChartItem } from '../../data/researchData';
-import { computePieSlices } from '../../utils/researchLogic';
+import { computePieSlices, parseVideoEmbedUrl } from '../../utils/researchLogic';
 
 function EditorialDonutChart({ chart }: { chart: SurveyChartItem }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const slices = computePieSlices(chart.segments, 90, 90, 76, 40);
 
   return (
-    <div className="py-5 border-b border-[rgba(20,20,20,0.16)] flex flex-col gap-4">
+    <div className="py-5 border-b border-[rgba(20,20,20,0.16)] last:border-b-0 last:pb-1 flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#1F3FB0]">
           Figure {chart.figure}
@@ -114,8 +114,49 @@ function EditorialDonutChart({ chart }: { chart: SurveyChartItem }) {
 export function FindingsChapter() {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [showAll, setShowAll] = useState<boolean>(false);
+  const [videoUrl, setVideoUrl] = useState<string>(() => {
+    try {
+      return (
+        localStorage.getItem('group4_interview_video_url') ||
+        'https://www.youtube.com/embed/6RGo590Fm6c'
+      );
+    } catch {
+      return 'https://www.youtube.com/embed/6RGo590Fm6c';
+    }
+  });
+  const [inputVal, setInputVal] = useState<string>(videoUrl);
+  const [showUrlEditor, setShowUrlEditor] = useState<boolean>(false);
+  const [inputError, setInputError] = useState<string>('');
 
   const visibleCharts = showAll ? SURVEY_CHARTS : [SURVEY_CHARTS[selectedIndex]];
+  const parsedVideo = parseVideoEmbedUrl(videoUrl);
+
+  const handleSaveUrl = () => {
+    const parsed = parseVideoEmbedUrl(inputVal);
+    if (parsed.kind === 'invalid') {
+      setInputError(parsed.error || 'Link video không hợp lệ.');
+      return;
+    }
+    setVideoUrl(parsed.embedUrl);
+    try {
+      localStorage.setItem('group4_interview_video_url', parsed.embedUrl);
+    } catch {
+      // ignore
+    }
+    setInputError('');
+    setShowUrlEditor(false);
+  };
+
+  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const objectUrl = URL.createObjectURL(file);
+      setVideoUrl(objectUrl);
+      setInputVal(objectUrl);
+      setInputError('');
+      setShowUrlEditor(false);
+    }
+  };
 
   return (
     <>
@@ -165,26 +206,82 @@ export function FindingsChapter() {
       </div>
 
       <div className="mask">
-        <div className="rise chapter-section">
-          <span className="chapter-kicker">Key Quantitative Synthesis (43)</span>
-          <ul className="member-list tabular-nums">
-            <li>
-              <span>Peer-driven survey participation</span>
-              <small>86.0%</small>
-            </li>
-            <li>
-              <span>Students hoarding non-working tech (unused + spare parts)</span>
-              <small>69.7%</small>
-            </li>
-            <li>
-              <span>Students throwing broken tech into regular waste</span>
-              <small>20.9%</small>
-            </li>
-            <li>
-              <span>Students recognizing e-waste drop-off points as reasonable</span>
-              <small>30.2%</small>
-            </li>
-          </ul>
+        <div className="rise chapter-section pb-4 border-b border-[rgba(20,20,20,0.18)]">
+          <span className="chapter-kicker">Interview Video</span>
+
+          <div
+            className="border border-[rgba(20,20,20,0.22)] bg-[#EDEBE6]/60 p-3"
+            data-testid="interview-video-slot"
+          >
+            <div className="relative w-full aspect-video bg-[#141414] overflow-hidden">
+              {parsedVideo.kind === 'video' ? (
+                <video
+                  src={parsedVideo.embedUrl}
+                  controls
+                  className="w-full h-full object-contain block"
+                />
+              ) : (
+                <iframe
+                  src={parsedVideo.embedUrl}
+                  title="Group 4 — E-Waste Research Student Interview Video"
+                  className="w-full h-full border-0 block"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between text-[11px] text-[#6D6A63] mt-2 gap-2">
+              <span className="font-['Newsreader',Georgia,serif] italic text-[13px] text-[#141414]">
+                Phỏng vấn sâu sinh viên: Nhận thức &amp; thói quen xử lý rác thải điện tử
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowUrlEditor((v) => !v)}
+                  className="text-[10px] uppercase tracking-wider text-[#1F3FB0] hover:underline cursor-pointer"
+                >
+                  {showUrlEditor ? 'Đóng' : 'Đổi link video'}
+                </button>
+                <span className="font-semibold tracking-[0.08em] uppercase text-[#1F3FB0]">
+                  GROUP 4 / FPT UNIVERSITY
+                </span>
+              </div>
+            </div>
+
+            {showUrlEditor && (
+              <div className="mt-3 pt-3 border-t border-[rgba(20,20,20,0.15)] flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={inputVal}
+                  onChange={(e) => {
+                    setInputVal(e.target.value);
+                    setInputError('');
+                  }}
+                  placeholder="Dán link YouTube, Google Drive, hoặc MP4..."
+                  className="flex-1 min-w-[200px] px-2.5 py-1 text-[12px] bg-white border border-[rgba(20,20,20,0.25)] text-[#141414] focus:outline-none focus:border-[#1F3FB0]"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveUrl}
+                  className="editorial-btn text-[11px] py-1"
+                >
+                  Lưu link
+                </button>
+                <label className="editorial-btn text-[11px] py-1 cursor-pointer">
+                  Tải file
+                  <input
+                    type="file"
+                    accept="video/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </label>
+                {inputError && (
+                  <span className="text-[11px] text-red-600 w-full">{inputError}</span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </>
