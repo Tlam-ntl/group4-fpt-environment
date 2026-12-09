@@ -1,0 +1,191 @@
+export interface VideoEmbedResult {
+  kind: 'iframe' | 'video' | 'invalid';
+  embedUrl: string;
+  provider: string;
+  error?: string;
+}
+
+export interface ContributionEntry {
+  id: string;
+  name: string;
+  role: string;
+  tasks: string;
+  deliverable: string;
+  status: 'Planned' | 'In Progress' | 'Completed';
+}
+
+export function mod(n: number, m: number): number {
+  return ((n % m) + m) % m;
+}
+
+export function smoothstep(x: number): number {
+  const clamped = Math.max(0, Math.min(1, x));
+  return clamped * clamped * (3 - 2 * clamped);
+}
+
+export function shortestChapterDelta(currentTarget: number, targetChapter: number, count = 6): number {
+  const currentIndex = mod(Math.round(currentTarget), count);
+  return mod(targetChapter - currentIndex + Math.floor(count / 2), count) - Math.floor(count / 2);
+}
+
+export function parseVideoEmbedUrl(rawInput: string): VideoEmbedResult {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    return { kind: 'invalid', embedUrl: '', provider: 'None', error: 'Please enter a video link.' };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      kind: 'invalid',
+      embedUrl: '',
+      provider: 'Invalid',
+      error: 'Enter a valid https:// YouTube, Vimeo, Google Drive, or MP4 URL.',
+    };
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return {
+      kind: 'invalid',
+      embedUrl: '',
+      provider: 'Unsupported',
+      error: 'Only http:// and https:// links are supported.',
+    };
+  }
+
+  const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+
+  if (host === 'youtube.com' || host === 'm.youtube.com') {
+    if (parsed.pathname.startsWith('/embed/')) {
+      return { kind: 'iframe', embedUrl: trimmed, provider: 'YouTube' };
+    }
+    const videoId = parsed.searchParams.get('v');
+    if (videoId && /^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+      return {
+        kind: 'iframe',
+        embedUrl: `https://www.youtube.com/embed/${videoId}`,
+        provider: 'YouTube',
+      };
+    }
+    const shortsMatch = parsed.pathname.match(/^\/shorts\/([a-zA-Z0-9_-]{6,20})/);
+    if (shortsMatch) {
+      return {
+        kind: 'iframe',
+        embedUrl: `https://www.youtube.com/embed/${shortsMatch[1]}`,
+        provider: 'YouTube',
+      };
+    }
+  }
+
+  if (host === 'youtu.be') {
+    const id = parsed.pathname.replace(/^\//, '').split('/')[0];
+    if (id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
+      return {
+        kind: 'iframe',
+        embedUrl: `https://www.youtube.com/embed/${id}`,
+        provider: 'YouTube',
+      };
+    }
+  }
+
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const match = parsed.pathname.match(/\/(?:video\/)?(\d{5,15})/);
+    if (match) {
+      return {
+        kind: 'iframe',
+        embedUrl: `https://player.vimeo.com/video/${match[1]}`,
+        provider: 'Vimeo',
+      };
+    }
+  }
+
+  if (host === 'drive.google.com') {
+    const driveMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (driveMatch) {
+      return {
+        kind: 'iframe',
+        embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+        provider: 'Google Drive',
+      };
+    }
+  }
+
+  if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(parsed.pathname)) {
+    return { kind: 'video', embedUrl: trimmed, provider: 'Direct Video' };
+  }
+
+  return {
+    kind: 'iframe',
+    embedUrl: trimmed,
+    provider: 'External Embed',
+  };
+}
+
+export interface ChartSegment {
+  label: string;
+  value: number;
+  color: string;
+}
+
+export interface ComputedSlice extends ChartSegment {
+  pathData: string;
+  percentLabel: string;
+}
+
+export function computePieSlices(
+  segments: ChartSegment[],
+  cx = 90,
+  cy = 90,
+  outerR = 76,
+  innerR = 38
+): ComputedSlice[] {
+  const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0);
+  if (total <= 0) return [];
+
+  let currentAngle = -Math.PI / 2;
+  return segments.map((seg) => {
+    const fraction = Math.max(0, seg.value) / total;
+    const sweep = fraction * Math.PI * 2;
+    const endAngle = currentAngle + sweep;
+
+    // Clamp near-full circle so SVG arc renders cleanly
+    const safeSweep = Math.min(sweep, Math.PI * 1.9999);
+    const safeEnd = currentAngle + safeSweep;
+    const largeArc = safeSweep > Math.PI ? 1 : 0;
+
+    const x1 = cx + outerR * Math.cos(currentAngle);
+    const y1 = cy + outerR * Math.sin(currentAngle);
+    const x2 = cx + outerR * Math.cos(safeEnd);
+    const y2 = cy + outerR * Math.sin(safeEnd);
+
+    const x3 = cx + innerR * Math.cos(safeEnd);
+    const y3 = cy + innerR * Math.sin(safeEnd);
+    const x4 = cx + innerR * Math.cos(currentAngle);
+    const y4 = cy + innerR * Math.sin(currentAngle);
+
+    const pathData = [
+      `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+      `A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+      `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+      `A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+      'Z',
+    ].join(' ');
+
+    currentAngle = endAngle;
+    return {
+      ...seg,
+      pathData,
+      percentLabel: `${seg.value.toFixed(1)}%`,
+    };
+  });
+}
+
+export function updateContributionEntry(
+  entries: ContributionEntry[],
+  id: string,
+  patch: Partial<Pick<ContributionEntry, 'tasks' | 'deliverable' | 'status'>>
+): ContributionEntry[] {
+  return entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry));
+}

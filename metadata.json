@@ -1,0 +1,6 @@
+{
+  "name": "Group 4 — FPTU E-Waste Research",
+  "description": "Six-chapter interactive research portfolio on Electronic Waste Awareness and Disposal Habits Among FPT University Students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
