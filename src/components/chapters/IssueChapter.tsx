@@ -3,27 +3,27 @@ import { RESEARCH_TOPIC } from '../../data/researchData';
 
 const EWASTE_IMAGES = [
   {
-    url: '/public/assets/aistudio/dau-hieu-cho-thay-laptop-cu-bi-va-dap-va-giai-phap-khac-phuc-1_a938aca0.jpg',
+    url: './assets/aistudio/dau-hieu-cho-thay-laptop-cu-bi-va-dap-va-giai-phap-khac-phuc-1_a938aca0.jpg',
     caption: 'Damaged laptop screen / Display e-waste',
   },
   {
-    url: '/public/assets/aistudio/day_sac_iphone_bi_dut_thumb_e887ec3009_098972d3.webp',
+    url: './assets/aistudio/day_sac_iphone_bi_dut_thumb_e887ec3009_098972d3.webp',
     caption: 'Frayed and broken charging cables',
   },
   {
-    url: '/public/assets/aistudio/images__1__f052a578.jfif',
+    url: './assets/aistudio/images__1__f052a578.jfif',
     caption: 'Cracked monitor display hardware',
   },
   {
-    url: '/public/assets/aistudio/images__2__c8ac2817.jfif',
+    url: './assets/aistudio/images__2__c8ac2817.jfif',
     caption: 'Collection of frayed mobile charging accessories',
   },
   {
-    url: '/public/assets/aistudio/images_af90959d.jfif',
+    url: './assets/aistudio/images_af90959d.jfif',
     caption: 'Shattered smartphone display glass',
   },
   {
-    url: '/public/assets/aistudio/thu-gom-pin-cu-tphcm-3_ef12bd28.jpg',
+    url: './assets/aistudio/thu-gom-pin-cu-tphcm-3_ef12bd28.jpg',
     caption: 'Spent alkaline and lithium batteries collection',
   },
 ];
