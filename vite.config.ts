@@ -26,6 +26,11 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const docsDir = path.resolve(import.meta.dirname, 'docs');
+          if (fs.existsSync(distDir) && !process.env.GITHUB_ACTIONS) {
+            fs.rmSync(docsDir, {recursive: true, force: true});
+            fs.cpSync(distDir, docsDir, {recursive: true, force: true});
+          }
         },
       },
     ],

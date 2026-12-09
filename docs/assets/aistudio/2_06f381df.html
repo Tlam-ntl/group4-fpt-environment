@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Research Chapter Bookshelf</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter+Tight:wght@500;600&family=Noto+Sans+JP:wght@500&family=Noto+Serif+SC:wght@700&display=swap');
+
+    :root {
+      --paper: #EDEBE6;
+      --sheet: #F4F2ED;
+      --ink: #141414;
+      --cobalt: #1F3FB0;
+      --H: min(46vh, 31vw);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      font-family: "Inter Tight", "Noto Sans JP", sans-serif;
+    }
+
+    button, a {
+      color: inherit;
+      font: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 5px;
+    }
+
+    .lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .box {
+      display: inline-flex;
+      align-items: center;
+      height: 21px;
+      padding: 0 8px;
+      border: 1px solid rgba(20, 20, 20, .9);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .top {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 84px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .top > .box {
+      justify-self: start;
+    }
+
+    .career {
+      justify-self: end;
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--cobalt);
+    }
+
+    .logo b {
+      font-family: "Noto Serif SC", serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .logo small {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .34em;
+      padding-left: .34em;
+    }
+
+    .tabs {
+      position: absolute;
+      top: calc(50% - var(--H)/2 - 86px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      isolation: isolate;
+    }
+
+    .tabs button {
+      height: 23px;
+      padding: 0 11px;
+      border: 1px solid var(--ink);
+      margin-left: -1px;
+      white-space: nowrap;
+      transition: color .45s var(--ease);
+    }
+
+    .tabs button.sel {
+      color: white;
+    }
+
+    .indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 23px;
+      background: var(--cobalt);
+      z-index: -1;
+      transition: width .6s var(--ease), transform .6s var(--ease);
+    }
+
+    .shelf {
+      position: absolute;
+      top: calc(50% - var(--H)/2 - 40px);
+      width: 100%;
+      height: calc(var(--H) + 80px);
+      perspective: 2200px;
+      perspective-origin: 50% 50%;
+      touch-action: pan-y;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    .tape {
+      position: absolute;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .face {
+      position: absolute;
+      height: var(--H);
+      top: calc(var(--H)/-2);
+      border-radius: 2px;
+      backface-visibility: hidden;
+    }
+
+    .face:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: black;
+      opacity: var(--shade, 0);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .sp {
+      width: var(--ws);
+      left: calc(var(--ws)/-2);
+      transform: translateZ(calc(var(--d)/2));
+    }
+
+    .cv {
+      width: var(--d);
+      left: calc(var(--d)/-2);
+      transform: rotateY(90deg) translateZ(calc(var(--ws)/2));
+      box-shadow: 0 30px 60px -28px rgba(20, 16, 10, .55);
+    }
+
+    .play {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--cobalt);
+      border-radius: 50%;
+      background: rgba(237, 235, 230, .75);
+      color: var(--cobalt);
+      display: grid;
+      place-items: center;
+      margin: -21px;
+    }
+
+    .play i {
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 10px solid var(--cobalt);
+      margin-left: 3px;
+    }
+
+    .caption {
+      position: absolute;
+      top: calc(50% + var(--H)/2 + 30px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .mask {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .caption .mask {
+      width: min(92vw, 760px);
+    }
+
+    .caption .mask span {
+      display: block;
+      width: 100%;
+    }
+
+    .title {
+      font-family: Newsreader, Georgia, serif;
+      font-size: 31px;
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -.01em;
+      height: 35px;
+    }
+
+    .sub {
+      color: var(--cobalt);
+      font-weight: 500;
+      height: 15px;
+      line-height: 15px;
+    }
+
+    .year {
+      font-size: 11px;
+      letter-spacing: .08em;
+      height: 14px;
+      line-height: 14px;
+    }
+
+    .arrow {
+      position: absolute;
+      top: calc(50% + var(--H)/2 + 28px);
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+    }
+
+    .prev {
+      left: 20px;
+    }
+
+    .next {
+      right: 20px;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 26px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .footer a {
+      text-decoration: none;
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      mix-blend-mode: multiply;
+      opacity: .55;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h220v220H0z'/%3E%3C/svg%3E");
+    }
+
+    .cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 58px;
+      height: 58px;
+      margin: -29px;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      transition: transform .5s var(--ease), background .4s, border-color .4s;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--ink);
+      border-radius: 50%;
+      transition: transform .4s;
+    }
+
+    .cursor label {
+      position: absolute;
+      text-align: center;
+      color: white;
+      font-size: 10px;
+      line-height: 1.25;
+      letter-spacing: .1em;
+      transform: scale(0);
+      transition: transform .45s var(--ease);
+    }
+
+    .cursor.spine .ring {
+      transform: scale(.72);
+    }
+
+    .cursor.btn .ring {
+      transform: scale(.55);
+    }
+
+    .cursor.btn .dot, .cursor.open .dot {
+      transform: scale(0);
+    }
+
+    .cursor.open .ring {
+      transform: scale(1.75);
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+
+    .cursor.open label {
+      transform: scale(1);
+    }
+
+    @media (pointer: fine) {
+      html, body, button, a {
+        cursor: none;
+      }
+
+      .cursor {
+        display: flex;
+      }
+    }
+
+    .detail {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: var(--sheet);
+      visibility: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4vw;
+      padding: 110px 6vw 56px 7vw;
+    }
+
+    .detail .top {
+      display: flex;
+      justify-content: center;
+    }
+
+    .close {
+      position: absolute;
+      top: 31px;
+      left: 32px;
+      z-index: 2;
+    }
+
+    .info {
+      align-self: center;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info h1 {
+      font-family: Newsreader, Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(44px, 5.4vw, 84px);
+      line-height: 1;
+      letter-spacing: -.025em;
+      margin: 0;
+    }
+
+    .meta {
+      color: #6D6A63;
+    }
+
+    .synopsis {
+      font-family: Newsreader, Georgia, serif;
+      font-size: 17px;
+      line-height: 1.5;
+      max-width: 42ch;
+      margin: 0;
+    }
+
+    .credit {
+      font-family: Newsreader, Georgia, serif;
+      font-size: 15px;
+      font-style: italic;
+      color: #6D6A63;
+    }
+
+    .watch {
+      border: 1px solid var(--cobalt);
+      color: var(--cobalt);
+      height: 44px;
+      padding: 0 20px;
+      margin-top: 10px;
+    }
+
+    .poster {
+      height: min(100%, 78vh);
+      max-width: 100%;
+      aspect-ratio: 474/900;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .notice {
+      font-size: 11px;
+      color: #6D6A63;
+      line-height: 1.5;
+    }
+
+    .probe {
+      position: absolute;
+      height: var(--H);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --H: min(60vw, 40svh);
+      }
+
+      .top {
+        height: 64px;
+        padding: 0 16px;
+      }
+
+      .logo b {
+        font-size: 17px;
+      }
+
+      .logo small {
+        font-size: 7.5px;
+      }
+
+      .career {
+        visibility: hidden;
+      }
+
+      .lbl {
+        font-size: 9px;
+      }
+
+      .tabs {
+        top: calc(50% - var(--H)/2 - 70px);
+      }
+
+      .tabs button {
+        padding: 0 7px;
+      }
+
+      .title {
+        font-size: 24px;
+        height: 28px;
+      }
+
+      .prev {
+        left: 6px;
+      }
+
+      .next {
+        right: 6px;
+      }
+
+      .footer {
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+      }
+
+      .detail {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+        gap: 24px;
+        padding: 84px 22px 40px;
+        align-content: start;
+      }
+
+      .poster {
+        grid-row: 1;
+        height: 46svh;
+      }
+
+      .info h1 {
+        font-size: 42px;
+      }
+
+      .synopsis {
+        font-size: 16px;
+      }
+
+      .close {
+        top: 21px;
+        left: 16px;
+      }
+    }
+
+    .logo b {
+      font-family: Newsreader, Georgia, serif;
+      font-weight: 400;
+      font-size: 29px;
+      letter-spacing: -.03em;
+    }
+
+    .face {
+      border: 1px solid rgba(20, 20, 20, .23);
+      overflow: hidden;
+    }
+
+    .cv, .poster {
+      background-image: linear-gradient(90deg, rgba(0, 0, 0, .08), transparent 7%, rgba(255, 255, 255, .1) 8%, transparent 12%);
+      text-align: left;
+    }
+
+    .book-kicker, .book-bottom {
+      position: absolute;
+      font-family: "Inter Tight", sans-serif;
+      font-size: calc(var(--H) * .021);
+      font-weight: 500;
+      letter-spacing: .12em;
+      line-height: 1.5;
+    }
+
+    .book-kicker {
+      top: 7%;
+      left: 12%;
+      right: 9%;
+    }
+
+    .book-bottom {
+      bottom: 7%;
+      left: 12%;
+      right: 9%;
+      border-top: 1px solid currentColor;
+      padding-top: 8%;
+    }
+
+    .book-number {
+      position: absolute;
+      left: 11%;
+      top: 20%;
+      font-family: Newsreader, Georgia, serif;
+      font-size: calc(var(--H) * .24);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -.06em;
+    }
+
+    .book-name {
+      position: absolute;
+      left: 12%;
+      right: 9%;
+      top: 50%;
+      font-family: Newsreader, Georgia, serif;
+      font-weight: 400;
+      line-height: 1.06;
+      font-size: calc(var(--H) * .067);
+      letter-spacing: -.025em;
+    }
+
+    .sp {
+      box-shadow: inset 4px 0 8px rgba(0, 0, 0, .07), inset -1px 0 2px rgba(255, 255, 255, .25);
+    }
+
+    .sp .book-kicker {
+      display: none;
+    }
+
+    .sp .book-number {
+      font-size: calc(var(--H) * .06);
+      top: 5%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      letter-spacing: 0;
+    }
+
+    .sp .book-name {
+      writing-mode: vertical-rl;
+      left: 50%;
+      right: auto;
+      top: 17%;
+      height: 65%;
+      font-family: "Inter Tight", sans-serif;
+      font-size: calc(var(--H) * .038);
+      line-height: 1.1;
+      transform: translateX(-50%);
+      letter-spacing: .015em;
+    }
+
+    .sp .book-bottom {
+      bottom: 4%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: calc(var(--H) * .018);
+      padding-top: 12%;
+      margin: 0 15%;
+    }
+
+    .poster {
+      position: relative;
+      border: 1px solid rgba(20, 20, 20, .2);
+      box-shadow: 0 18px 40px -25px #222;
+      --H: 65vh;
+    }
+
+    .title {
+      height: auto;
+      min-height: 35px;
+    }
+
+    .caption .title {
+      max-width: 80vw;
+    }
+
+    .tabs {
+      max-width: 94vw;
+    }
+
+    .tabs button {
+      padding: 0 10px;
+    }
+
+    @media (max-width: 767px) {
+      .tabs button {
+        font-size: 8px;
+        padding: 0 5px;
+        height: 28px;
+      }
+
+      .indicator {
+        height: 28px;
+      }
+
+      .tabs {
+        top: calc(50% - var(--H)/2 - 65px);
+      }
+
+      .logo b {
+        font-size: 23px;
+      }
+
+      .poster {
+        --H: 46svh;
+      }
+
+      .caption .title {
+        width: 78vw;
+        font-size: 23px;
+        min-height: 28px;
+      }
+
+      .caption .sub {
+        font-size: 8px;
+      }
+
+      .footer {
+        font-size: 7px;
+      }
+
+      .career {
+        display: none;
+      }
+
+      .top {
+        grid-template-columns: 1fr auto 1fr;
+      }
+    }
+
+    .team-members[hidden] {
+      display: none;
+    }
+
+    .member-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .member-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(20, 20, 20, .18);
+      font-family: "Inter Tight", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .member-list small {
+      font-size: 11px;
+      color: #6D6A63;
+      white-space: nowrap;
+    }
+
+    .detail:has(.team-members:not([hidden])) .info {
+      gap: 14px;
+    }
+
+    @media (max-width: 767px) {
+      .member-list li {
+        font-size: 14px;
+        gap: 12px;
+      }
+
+      .member-list small {
+        font-size: 10px;
+      }
+    }
+
+    .info > .mask[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body tabindex="-1">
+  <header class="top">
+    <button class="box lbl back">INDEX / 01—06</button>
+    <div class="logo"><b>Group 4</b><small>RESEARCH PROJECT</small></div>
+    <div class="lbl career">SIX CHAPTERS / ONE PROJECT</div>
+  </header>
+
+  <nav class="tabs" aria-label="Research chapters">
+    <div class="indicator"></div>
+    <button class="lbl" data-decade="0">01 Team</button>
+    <button class="lbl" data-decade="1">02 Question</button>
+    <button class="lbl" data-decade="2">03 Methods</button>
+    <button class="lbl" data-decade="3">04 Findings</button>
+    <button class="lbl" data-decade="4">05 Conclusion</button>
+    <button class="lbl" data-decade="5">06 Products</button>
+  </nav>
+
+  <section class="shelf" aria-label="Research chapter bookshelf">
+    <div class="stage"></div>
+  </section>
+
+  <button class="play" aria-label="Open chapter"><i></i></button>
+
+  <div class="caption" aria-live="polite">
+    <div class="mask title"></div>
+    <div class="mask lbl sub"></div>
+    <div class="mask year"></div>
+  </div>
+
+  <button class="arrow prev" aria-label="Previous chapter">
+    <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M5 1L1 5L5 9M1 5H17" />
+    </svg>
+  </button>
+
+  <button class="arrow next" aria-label="Next chapter">
+    <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M13 1L17 5L13 9M17 5H1" />
+    </svg>
+  </button>
+
+  <footer class="footer lbl">
+    <span>RESEARCH PROJECT / FIELDNOTES</span>
+    <span>EXPLORE THE SIX CHAPTERS</span>
+  </footer>
+
+  <div class="grain"></div>
+
+  <div class="detail" role="dialog" aria-modal="true" aria-label="Chapter overview" aria-hidden="true">
+    <button class="close box lbl">CLOSE / INDEX</button>
+    <div class="top">
+      <div class="logo"><b>Fieldnotes</b><small>RESEARCH PROJECT</small></div>
+    </div>
+    <div class="info">
+      <div class="mask"><div class="rise lbl sub dsub"></div></div>
+      <div class="mask"><h1 class="rise"></h1></div>
+      <div class="mask"><div class="rise lbl meta"></div></div>
+      <div class="mask"><p class="rise synopsis"></p></div>
+      <div class="mask team-members" hidden>
+        <ul class="rise member-list">
+          <li><span>Nguyễn Quý Kỳ An</span><small>Team Leader</small></li>
+          <li><span>Nguyễn Thái Lâm</span><small>Member</small></li>
+          <li><span>Nguyễn Đức Long</span><small>Member</small></li>
+          <li><span>Nguyễn Tiến Dũng</span><small>Member</small></li>
+        </ul>
+      </div>
+      <div class="mask"><div class="rise credit">A space for our research, process, and outcomes.</div></div>
+      <div class="mask">
+        <div class="rise">
+          <button class="watch lbl">BACK TO THE SHELF</button>
+          <div class="notice" hidden>No screening is available for this fictional film.</div>
+        </div>
+      </div>
+    </div>
+    <div class="poster"></div>
+  </div>
+
+  <div class="cursor">
+    <div class="ring"></div>
+    <div class="dot"></div>
+    <label>OPEN<br>CHAPTER</label>
+  </div>
+
+  <div class="probe"></div>
+
+  <script>
+    const DATA = {
+      films: [
+        { id: "0", title: "Our Team", romaji: "CHAPTER 01", kanji: "RESEARCH PROJECT", year: "01 / 06", genre: "Team", minutes: 0, synopsis: "" },
+        { id: "1", title: "The Issue and Research Question", romaji: "CHAPTER 02", kanji: "RESEARCH PROJECT", year: "02 / 06", genre: "Question", minutes: 0, synopsis: "Initial observation, evidence such as a photo, and introduction." },
+        { id: "2", title: "Research Methods", romaji: "CHAPTER 03", kanji: "RESEARCH PROJECT", year: "03 / 06", genre: "Methods", minutes: 0, synopsis: "Survey, interview questions, and explanation of data collection." },
+        { id: "3", title: "Findings and Interpretation", romaji: "CHAPTER 04", kanji: "RESEARCH PROJECT", year: "04 / 06", genre: "Findings", minutes: 0, synopsis: "Charts, results, and explanations." },
+        { id: "4", title: "Conclusion and Appendices", romaji: "CHAPTER 05", kanji: "RESEARCH PROJECT", year: "05 / 06", genre: "Conclusion", minutes: 0, synopsis: "Recommendations, references, research materials, contribution log." },
+        { id: "5", title: "Final Products", romaji: "CHAPTER 06", kanji: "RESEARCH PROJECT", year: "06 / 06", genre: "Products", minutes: 0, synopsis: "Final report and documentary video." }
+      ],
+      sheets: {},
+      crops: {}
+    };
+
+    const films = DATA.films,
+      SHEET = DATA.sheets,
+      CROP = DATA.crops,
+      $ = s => document.querySelector(s),
+      $$ = s => Array.from(document.querySelectorAll(s)),
+      mod = (n, m) => (n % m + m) % m,
+      sm = x => x * x * (3 - 2 * x),
+      ease = "cubic-bezier(.2,.8,.2,1)",
+      reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+    let s = 6, T = 6, active = -1, hover = -1, mx = -100, my = -100, cx = -100, cy = -100, tx = 0, ty = 0,
+      onCover = false, isOpen = false, drag = false, down = false, x0 = 0, t0 = 0, suppress = false, last = 0,
+      raf, timer, inkStart = 0, previousFocus;
+
+    let H = 400, W = innerWidth, V = innerHeight, ws, d, gap;
+
+    const stage = $(".stage"),
+      detail = $(".detail"),
+      cursor = $(".cursor"),
+      tapes = [];
+
+    Object.values(SHEET).forEach(a => {
+      const im = new Image();
+      im.src = a[0];
+    });
+
+    function book(f, spine = false) {
+      return '<span class="book-kicker">RESEARCH PROJECT</span><span class="book-number">' + f.year.slice(0, 2) + '</span><span class="book-name">' + f.title + '</span><span class="book-bottom">FIELDNOTES / VOL. ' + f.year.slice(0, 2) + '</span>';
+    }
+
+    function crop(el, key) {
+      const f = films[Number(key.split("-").pop())];
+      const spine = key.startsWith("spine");
+      el.innerHTML = book(f, spine);
+      el.style.background = ["#e2dfd5", "#253e85", "#c7cec3", "#dfd9cc", "#323c38", "#d8dbdf"][Number(f.id)];
+      el.style.color = ["#20251f", "#f1eee5", "#202d27", "#283749", "#efeee4", "#243b6b"][Number(f.id)];
+    }
+
+    for (let v = 0; v < 18; v++) {
+      const film = films[v % 6],
+        el = document.createElement("div");
+      el.className = "tape";
+      el.innerHTML = '<button class="face sp" tabindex="-1" aria-label="' + film.title + '"></button><button class="face cv" tabindex="-1" aria-label="Open ' + film.title + '"></button>';
+      stage.append(el);
+      crop(el.children[0], "spine-" + film.id);
+      crop(el.children[1], "cover-" + film.id);
+      const tape = { el, v, lift: 0, r: 0 };
+      tapes.push(tape);
+      el.onpointerenter = () => hover = v;
+      el.onpointerleave = () => hover = -1;
+      el.onclick = () => {
+        if (suppress || isOpen) return;
+        Math.abs(tape.r) < .5 ? openDetail() : T = Math.round(T + tape.r);
+      };
+    }
+
+    function size() {
+      W = innerWidth;
+      V = innerHeight;
+      H = $(".probe").getBoundingClientRect().height;
+      ws = H * 142 / 840;
+      d = H * 474 / 900;
+      gap = H * .03;
+      stage.style.setProperty("--ws", ws + "px");
+      stage.style.setProperty("--d", d + "px");
+      $(".play").style.left = W / 2 - d * .5 - 6 + "px";
+      $(".play").style.top = V / 2 + .36 * H + "px";
+      tab();
+    }
+
+    function tab() {
+      const btn = $$("[data-decade]")[Math.max(0, active)];
+      if (!btn) return;
+      $$("[data-decade]").forEach(b => {
+        b.classList.toggle("sel", b === btn);
+        b.setAttribute("aria-current", b === btn ? "true" : "false");
+      });
+      $(".indicator").style.width = btn.offsetWidth + "px";
+      $(".indicator").style.transform = "translateX(" + btn.offsetLeft + "px)";
+    }
+
+    function caption(i, dir) {
+      active = i;
+      const f = films[i];
+      [f.title, f.romaji + " / " + f.kanji, String(f.year)].forEach((text, j) => {
+        const mask = $$(".caption .mask")[j];
+        if (reduce) {
+          mask.textContent = text;
+          return;
+        }
+        Array.from(mask.children).forEach(old => {
+          if (old.dataset.leaving) return;
+          old.dataset.leaving = "1";
+          old.style.position = "absolute";
+          old.style.top = "0";
+          const a = old.animate(
+            [{ transform: getComputedStyle(old).transform }, { transform: "translateY(" + (-dir * 105) + "%)" }],
+            { duration: 650, easing: ease, fill: "both" }
+          );
+          a.onfinish = () => old.remove();
+        });
+        const span = document.createElement("span");
+        span.textContent = text;
+        mask.append(span);
+        span.animate(
+          [{ transform: "translateY(" + (dir * 105) + "%)" }, { transform: "translateY(0)" }],
+          { duration: 650, easing: ease, fill: "both" }
+        );
+      });
+      tab();
+    }
+
+    function coverRect() {
+      const t = tapes.reduce((a, b) => Math.abs(a.r) < Math.abs(b.r) ? a : b);
+      return t.el.children[1].getBoundingClientRect();
+    }
+
+    function clipped(r) {
+      return "inset(" + Math.max(0, r.top) + "px " + Math.max(0, W - r.right) + "px " + Math.max(0, V - r.bottom) + "px " + Math.max(0, r.left) + "px round 3px)";
+    }
+
+    function openDetail() {
+      if (isOpen) return;
+      T = Math.round(T);
+      isOpen = true;
+      previousFocus = document.activeElement;
+      const f = films[active], r = coverRect();
+      $(".dsub").textContent = f.romaji + " / " + f.kanji;
+      $(".info h1").textContent = f.title;
+      $(".meta").textContent = "RESEARCH PROJECT / " + f.genre;
+      $(".synopsis").textContent = f.synopsis;
+      $(".synopsis").parentElement.hidden = !f.synopsis;
+      $(".team-members").hidden = f.id !== "0";
+      $(".credit").textContent = f.id === "0" ? "Group 4 / 4 members" : "A space for our research, process, and outcomes.";
+      $(".notice").hidden = true;
+      $(".poster").innerHTML = book(f);
+      $(".poster").style.background = ["#e2dfd5", "#253e85", "#c7cec3", "#dfd9cc", "#323c38", "#d8dbdf"][Number(f.id)];
+      $(".poster").style.color = ["#20251f", "#f1eee5", "#202d27", "#283749", "#efeee4", "#243b6b"][Number(f.id)];
+      detail.style.visibility = "visible";
+      detail.setAttribute("aria-hidden", "false");
+      detail.style.transformOrigin = (r.left + r.width / 2) + "px " + (r.top + r.height / 2) + "px";
+      detail.animate(
+        [{ clipPath: clipped(r), transform: "rotate(-4.5deg)" }, { clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "rotate(0deg)" }],
+        { duration: reduce ? 1 : 1050, easing: "cubic-bezier(.76,0,.18,1)", fill: "both" }
+      );
+      $$(".rise").forEach((e, i) => e.animate(
+        [{ transform: "translateY(110%)" }, { transform: "translateY(0)" }],
+        { duration: reduce ? 1 : 900, delay: reduce ? 0 : 620 + i * 75, easing: ease, fill: "both" }
+      ));
+      inkStart = performance.now() + (reduce ? -5000 : 520);
+      $(".close").focus();
+    }
+
+    function closeDetail() {
+      if (!isOpen) return;
+      const r = coverRect();
+      const a = detail.animate(
+        [{ clipPath: "inset(0px 0px 0px 0px)", transform: "rotate(0deg)" }, { clipPath: clipped(r), transform: "rotate(-4.5deg)" }],
+        { duration: reduce ? 1 : 850, easing: "cubic-bezier(.76,0,.18,1)", fill: "both" }
+      );
+      a.onfinish = () => {
+        isOpen = false;
+        detail.style.visibility = "hidden";
+        detail.setAttribute("aria-hidden", "true");
+        detail.getAnimations({ subtree: true }).forEach(a => a.cancel());
+        previousFocus?.focus();
+      };
+    }
+
+    function frame(now) {
+      const dt = Math.min(.05, (now - last) / 1000 || .016);
+      last = now;
+      s = reduce ? T : s + (T - s) * (1 - Math.exp(-(drag ? 18 : 5.2) * dt));
+      if (Math.abs(T - s) < .0001) s = T;
+      if (Math.abs(s) > 24) {
+        const n = Math.floor(s / 6) * 6;
+        s -= n;
+        T -= n;
+      }
+      const i = mod(Math.round(s), 6);
+      if (i !== active) caption(i, Math.sign(T - s) || 1);
+      onCover = !isOpen && Math.abs(mx - W / 2) < .55 * d && Math.abs(my - V / 2) < .55 * H && Math.abs(T - s) < .3;
+      const k = 1 - Math.exp(-7 * dt);
+      ty += ((onCover ? (mx - W / 2) / (.55 * d) * 9 : (mx - W / 2) / W * 5) - ty) * k;
+      tx += ((onCover ? -(my - V / 2) / (H / 2) * 6 : 0) - tx) * k;
+
+      tapes.forEach(t => {
+        const r = mod(t.v - s + 9, 18) - 9;
+        t.r = r;
+        const B = Math.abs(r) < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) * .5;
+        const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B;
+        if (Math.abs(x) > W / 2 + 1.5 * d) {
+          t.el.style.visibility = "hidden";
+          return;
+        }
+        t.el.style.visibility = "visible";
+        const o = sm(Math.max(0, 1 - Math.abs(r))),
+          target = hover === t.v && Math.abs(r) > .5 ? 1 : 0;
+        t.lift = reduce ? target : t.lift + (target - t.lift) * (1 - Math.exp(-12 * dt));
+        t.el.style.transform = "translate3d(" + x + "px," + (-o * .025 * H - t.lift * .045 * H) + "px," + (o * .2 * H) + "px) rotateZ(" + (-4.5 * o) + "deg) rotateX(" + (tx * o) + "deg) rotateY(" + ((-90 + ty) * o) + "deg)";
+        t.el.style.zIndex = Math.round(100 - Math.abs(r) * 4);
+        t.el.children[0].style.setProperty("--shade", o * .55);
+        t.el.children[1].style.setProperty("--shade", (1 - o) * .5);
+      });
+
+      $(".play").style.transform = "scale(" + (isOpen ? 0 : sm(Math.max(0, 1 - Math.abs(T - s) * 3))) + ")";
+      cx += (mx - cx) * (1 - Math.exp(-16 * dt));
+      cy += (my - cy) * (1 - Math.exp(-16 * dt));
+      cursor.style.transform = "translate3d(" + cx + "px," + cy + "px,0)";
+      cursor.className = "cursor " + (onCover ? "open" : hover >= 0 && !isOpen ? "spine" : document.elementFromPoint(mx, my)?.closest("button,a") ? "btn" : "");
+
+      if (isOpen) {
+        const delays = [0, 120, 220, 300, 360, 420, 180];
+        $$(".poster circle").forEach((c, i) => {
+          let p = Math.max(0, Math.min(1, (now - inkStart - delays[i]) / 1250));
+          c.setAttribute("r", String(720 * (1 - Math.pow(1 - p, 3))));
+        });
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    $(".prev").onclick = () => { if (!isOpen) T = Math.round(T) - 1; };
+    $(".next").onclick = () => { if (!isOpen) T = Math.round(T) + 1; };
+    $(".play").onclick = openDetail;
+    $(".close").onclick = closeDetail;
+    $(".watch").onclick = closeDetail;
+    $(".back").onclick = () => { T = 6; };
+
+    $$("[data-decade]").forEach((b, i) => b.onclick = () => {
+      const target = i;
+      T += mod(target - mod(Math.round(T), 6) + 3, 6) - 3;
+      T = Math.round(T);
+    });
+
+    addEventListener("resize", size);
+    document.fonts.ready.then(tab);
+    addEventListener("pointermove", e => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (down) {
+        const dx = mx - x0;
+        if (Math.abs(dx) > 5) drag = true;
+        if (drag) T = t0 - dx / (ws + gap);
+      }
+    });
+    $(".shelf").onpointerdown = e => {
+      if (isOpen) return;
+      down = true;
+      drag = false;
+      x0 = e.clientX;
+      t0 = T;
+    };
+    addEventListener("pointerup", () => {
+      if (drag) {
+        T = Math.round(T);
+        suppress = true;
+        setTimeout(() => suppress = false, 50);
+      }
+      down = false;
+      drag = false;
+    });
+    addEventListener("pointercancel", () => {
+      down = false;
+      drag = false;
+      T = Math.round(T);
+    });
+    addEventListener("wheel", e => {
+      if (isOpen) return;
+      e.preventDefault();
+      T += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / (ws + gap) * .5;
+      clearTimeout(timer);
+      timer = setTimeout(() => T = Math.round(T), 160);
+    }, { passive: false });
+    addEventListener("keydown", e => {
+      if (e.key === "Escape") closeDetail();
+      if (isOpen) {
+        if (e.key === "Tab") {
+          const f = Array.from(detail.querySelectorAll("button"));
+          if (e.shiftKey && document.activeElement === f[0]) {
+            e.preventDefault();
+            f[f.length - 1].focus();
+          } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+            e.preventDefault();
+            f[0].focus();
+          }
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        T = Math.round(T) - 1;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        T = Math.round(T) + 1;
+      }
+      if (e.key === "Enter" && document.activeElement === document.body) openDetail();
+    });
+
+    size();
+    caption(0, 1);
+    raf = requestAnimationFrame(frame);
+    addEventListener("pagehide", () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    });
+  </script>
+</body>
+</html>
