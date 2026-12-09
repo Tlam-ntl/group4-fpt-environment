@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/group4-fpt-environment/',
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
