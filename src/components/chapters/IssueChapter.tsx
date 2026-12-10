@@ -73,21 +73,24 @@ export function IssueChapter() {
       <div className="mask">
         <div className="rise chapter-section">
           <span className="chapter-kicker">Unwanted Devices</span>
-          <div className="relative w-full aspect-[16/10] bg-[#EDEBE6] border border-[rgba(20,20,20,0.2)] overflow-hidden flex flex-col items-center justify-center">
-            <img
-              src={currentItem.url}
-              alt={currentItem.caption}
-              className="w-full h-full object-cover transition-opacity duration-700 ease-in-out"
-            />
-            <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-xs px-4 py-2 text-white flex items-center justify-between gap-3">
-              <span className="font-['Newsreader',Georgia,serif] italic text-[13px] truncate">
+          <div className="border border-[rgba(20,20,20,0.22)] bg-[#EDEBE6]/60 p-3">
+            <div className="relative w-full aspect-video bg-[#141414] overflow-hidden">
+              <img
+                src={currentItem.url}
+                alt={currentItem.caption}
+                className="w-full h-full object-cover block transition-opacity duration-700 ease-in-out"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-2.5">
+              <span className="font-['Newsreader',Georgia,serif] italic text-[13px] text-[#141414] truncate">
                 {currentItem.caption}
               </span>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="w-5 h-5 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+                  className="w-5 h-5 flex items-center justify-center text-[#6D6A63] hover:text-[#141414] transition-colors cursor-pointer"
                   aria-label="Previous image"
                 >
                   <svg
@@ -108,8 +111,10 @@ export function IssueChapter() {
                       key={idx}
                       type="button"
                       onClick={() => setCurrentIndex(idx)}
-                      className={`h-2 rounded-full transition-all ${
-                        currentIndex === idx ? 'bg-white w-4' : 'bg-white/50 w-2'
+                      className={`h-1.5 transition-all cursor-pointer ${
+                        currentIndex === idx
+                          ? 'bg-[#1F3FB0] w-4'
+                          : 'bg-[rgba(20,20,20,0.25)] hover:bg-[rgba(20,20,20,0.45)] w-1.5'
                       }`}
                       aria-label={`Go to slide ${idx + 1}`}
                     />
@@ -118,7 +123,7 @@ export function IssueChapter() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="w-5 h-5 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+                  className="w-5 h-5 flex items-center justify-center text-[#6D6A63] hover:text-[#141414] transition-colors cursor-pointer"
                   aria-label="Next image"
                 >
                   <svg
