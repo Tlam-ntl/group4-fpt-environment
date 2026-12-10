@@ -52,6 +52,10 @@ test('parseVideoEmbedUrl converts YouTube, Vimeo, and Google Drive links', () =>
   const blobVid = parseVideoEmbedUrl('blob:http://localhost:3000/some-guid');
   assert.equal(blobVid.kind, 'video');
   assert.equal(blobVid.provider, 'Local File');
+
+  const localFolderVid = parseVideoEmbedUrl('./videos/trang-4-interview/interview.mp4');
+  assert.equal(localFolderVid.kind, 'video');
+  assert.equal(localFolderVid.provider, 'Folder Video');
 });
 
 test('parseVideoEmbedUrl rejects unsafe or empty URLs', () => {

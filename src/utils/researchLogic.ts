@@ -34,6 +34,10 @@ export function parseVideoEmbedUrl(rawInput: string): VideoEmbedResult {
     return { kind: 'invalid', embedUrl: '', provider: 'None', error: 'Please enter a video link.' };
   }
 
+  if (/^(\.\/|\/)[^\s]+\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(trimmed)) {
+    return { kind: 'video', embedUrl: trimmed, provider: 'Folder Video' };
+  }
+
   let parsed: URL;
   try {
     parsed = new URL(trimmed);

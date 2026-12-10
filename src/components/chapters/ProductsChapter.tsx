@@ -1,3 +1,5 @@
+import { VideoSlotCard } from '../VideoSlotCard';
+
 export function ProductsChapter() {
   return (
     <>
@@ -5,28 +7,15 @@ export function ProductsChapter() {
         <div className="rise chapter-section">
           <span className="chapter-kicker">Documentary Video Slot</span>
 
-          <div
-            className="border border-[rgba(20,20,20,0.22)] bg-[#EDEBE6]/60 p-3"
-            data-testid="documentary-video-slot"
-          >
-            <div className="relative w-full aspect-video bg-[#141414] overflow-hidden">
-              <iframe
-                src="https://www.youtube.com/embed/6RGo590Fm6c"
-                title="Group 4 — E-Waste Research Documentary Video"
-                className="w-full h-full border-0 block"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between text-[11px] text-[#6D6A63] mt-2 gap-2">
-              <span className="font-['Newsreader',Georgia,serif] italic text-[13px] text-[#141414]">
-                Phim tài liệu phóng sự: Thực trạng &amp; tác hại của rác thải điện tử
-              </span>
-              <span className="font-semibold tracking-[0.08em] uppercase text-[#1F3FB0]">
-                GROUP 4 / FPT UNIVERSITY
-              </span>
-            </div>
-          </div>
+          <VideoSlotCard
+            testId="documentary-video-slot"
+            storageKey="group4_documentary_video_url"
+            localVideoPath="./videos/trang-6-documentary/documentary.mp4"
+            folderGuide="public/videos/trang-6-documentary/documentary.mp4"
+            defaultUrl="https://www.youtube.com/embed/6RGo590Fm6c"
+            title="Group 4 — E-Waste Research Documentary Video"
+            caption="Phim tài liệu phóng sự: Thực trạng & tác hại của rác thải điện tử"
+          />
         </div>
       </div>
 
