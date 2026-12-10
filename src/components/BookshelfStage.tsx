@@ -12,6 +12,7 @@ export interface BookshelfStageHandle {
 interface BookshelfStageProps {
   activeIndex: number;
   isOpen: boolean;
+  isIntroActive?: boolean;
   onActiveChange: (index: number) => void;
   onOpenChapter: () => void;
 }
@@ -42,7 +43,10 @@ function buildBookMarkup(title: string, year: string): string {
 }
 
 export const BookshelfStage = forwardRef<BookshelfStageHandle, BookshelfStageProps>(
-  function BookshelfStage({ activeIndex, isOpen, onActiveChange, onOpenChapter }, ref) {
+  function BookshelfStage(
+    { activeIndex, isOpen, isIntroActive = false, onActiveChange, onOpenChapter },
+    ref
+  ) {
     const stageRef = useRef<HTMLDivElement | null>(null);
     const shelfRef = useRef<HTMLElement | null>(null);
     const playRef = useRef<HTMLButtonElement | null>(null);
@@ -78,9 +82,11 @@ export const BookshelfStage = forwardRef<BookshelfStageHandle, BookshelfStagePro
       gap: 12,
       tapes: [] as TapeNode[],
       isOpen,
+      isIntroActive,
     });
 
     stateRef.current.isOpen = isOpen;
+    stateRef.current.isIntroActive = isIntroActive;
 
     const callbacksRef = useRef({ onActiveChange, onOpenChapter });
     callbacksRef.current = { onActiveChange, onOpenChapter };
@@ -246,6 +252,7 @@ export const BookshelfStage = forwardRef<BookshelfStageHandle, BookshelfStagePro
 
         st.onCover =
           !st.isOpen &&
+          !st.isIntroActive &&
           Math.abs(st.mx - st.W / 2) < 0.55 * st.d &&
           Math.abs(st.my - st.V / 2) < 0.55 * st.H &&
           Math.abs(st.T - st.s) < 0.3;
@@ -306,7 +313,7 @@ export const BookshelfStage = forwardRef<BookshelfStageHandle, BookshelfStagePro
         const hideForInput = Boolean(hoveredEl?.closest('input,textarea,select,iframe'));
         cursor.className =
           'cursor ' +
-          (hideForInput
+          (hideForInput || st.isIntroActive
             ? 'is-hidden'
             : st.onCover
               ? 'open'
@@ -356,7 +363,7 @@ export const BookshelfStage = forwardRef<BookshelfStageHandle, BookshelfStagePro
       };
 
       const onWheel = (e: WheelEvent) => {
-        if (st.isOpen) return;
+        if (st.isOpen || st.isIntroActive) return;
         e.preventDefault();
         st.T +=
           ((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) /

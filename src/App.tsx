@@ -2,8 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHAPTERS } from './data/researchData';
 import { BookshelfStage, type BookshelfStageHandle } from './components/BookshelfStage';
 import { ChapterDetail } from './components/ChapterDetail';
+import { IntroOverlay } from './components/IntroOverlay';
+
+function shouldSkipIntroOnLoad(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('autostart') === '1';
+}
 
 export default function App() {
+  const [introDone, setIntroDone] = useState<boolean>(shouldSkipIntroOnLoad);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -34,10 +41,10 @@ export default function App() {
   }, [activeIndex, syncIndicator]);
 
   const handleOpenChapter = useCallback(() => {
-    if (isOpen) return;
+    if (!introDone || isOpen) return;
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     setIsOpen(true);
-  }, [isOpen]);
+  }, [introDone, isOpen]);
 
   const handleRequestClose = useCallback(() => {
     setIsOpen(false);
@@ -49,6 +56,7 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!introDone) return;
       if (e.key === 'Escape' && isOpen) {
         handleRequestClose();
         return;
@@ -66,7 +74,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, handleOpenChapter, handleRequestClose]);
+  }, [introDone, isOpen, handleOpenChapter, handleRequestClose]);
 
   const getCoverRect = useCallback(() => {
     return shelfRef.current?.getCoverRect() ?? null;
@@ -113,6 +121,7 @@ export default function App() {
         ref={shelfRef}
         activeIndex={activeIndex}
         isOpen={isOpen}
+        isIntroActive={!introDone}
         onActiveChange={setActiveIndex}
         onOpenChapter={handleOpenChapter}
       />
@@ -135,6 +144,8 @@ export default function App() {
           shelfRef.current?.goToChapter(idx);
         }}
       />
+
+      {!introDone && <IntroOverlay onOpenComplete={() => setIntroDone(true)} />}
     </>
   );
 }

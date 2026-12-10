@@ -277,6 +277,68 @@ export function parseDriveLinksFile(rawContent: string): ParsedDriveVideoEntry[]
   return entries;
 }
 
+export function clampNumber(min: number, max: number, val: number): number {
+  return Math.min(max, Math.max(min, val));
+}
+
+export function easeOutCubic(t: number): number {
+  const x = clampNumber(0, 1, t);
+  return 1 - Math.pow(1 - x, 3);
+}
+
+export function cubicBezierSlowOpen(t: number): number {
+  const x = clampNumber(0, 1, t);
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const p1x = 0.32;
+  const p1y = 0.04;
+  const p2x = 0.16;
+  const p2y = 1.0;
+
+  const sampleX = (u: number) =>
+    3 * (1 - u) * (1 - u) * u * p1x + 3 * (1 - u) * u * u * p2x + u * u * u;
+  const sampleY = (u: number) =>
+    3 * (1 - u) * (1 - u) * u * p1y + 3 * (1 - u) * u * u * p2y + u * u * u;
+
+  let lo = 0;
+  let hi = 1;
+  let u = x;
+  for (let i = 0; i < 14; i += 1) {
+    u = 0.5 * (lo + hi);
+    if (sampleX(u) < x) lo = u;
+    else hi = u;
+  }
+  return clampNumber(0, 1, sampleY(u));
+}
+
+export function computeIntroMotion(zip: number, openProgress: number) {
+  const z = clampNumber(0, 1, zip);
+  const o = clampNumber(0, 1, openProgress);
+
+  let tear = 0;
+  if (o === 0) {
+    tear = z * 0.45;
+  } else if (o < 0.28) {
+    tear = 0.45 + 0.55 * easeOutCubic(o / 0.28);
+  } else if (o < 0.68) {
+    const settle = (o - 0.28) / 0.4;
+    tear = 1 - settle * settle * (3 - 2 * settle);
+  }
+
+  let titleScale = 1;
+  if (o >= 0.05 && o <= 0.48) {
+    const phase = (o - 0.05) / 0.43;
+    titleScale = 1 + 0.035 * Math.sin(clampNumber(0, 1, phase) * Math.PI);
+  }
+
+  return {
+    zip: z,
+    tear: clampNumber(0, 1, tear),
+    open: cubicBezierSlowOpen(o),
+    titleScale,
+  };
+}
+
 export interface ChartSegment {
   label: string;
   value: number;

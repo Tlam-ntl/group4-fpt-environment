@@ -10,6 +10,8 @@ import {
   createDriveVideoItem,
   removeDriveVideoItem,
   parseDriveLinksFile,
+  computeIntroMotion,
+  cubicBezierSlowOpen,
   computePieSlices,
   updateContributionEntry,
   type ContributionEntry,
@@ -150,6 +152,31 @@ Video 3 | https://drive.google.com/uc?id=1PqRsTuVwXyZ67890123
       'https://drive.google.com/file/d/1MnOpQrStUvWxYz987654/preview',
     ]
   );
+});
+
+test('computeIntroMotion and cubicBezierSlowOpen map closed, tearing, and open phases cleanly', () => {
+  assert.equal(cubicBezierSlowOpen(0), 0);
+  assert.equal(cubicBezierSlowOpen(1), 1);
+  assert.ok(cubicBezierSlowOpen(0.5) > 0.5);
+
+  const closed = computeIntroMotion(0, 0);
+  assert.equal(closed.zip, 0);
+  assert.equal(closed.tear, 0);
+  assert.equal(closed.open, 0);
+  assert.equal(closed.titleScale, 1);
+
+  const zipped = computeIntroMotion(1, 0);
+  assert.equal(zipped.zip, 1);
+  assert.ok(zipped.tear > 0.4);
+
+  const midOpen = computeIntroMotion(1, 0.25);
+  assert.ok(midOpen.titleScale > 1);
+  assert.ok(midOpen.open > 0 && midOpen.open < 1);
+
+  const fullyOpen = computeIntroMotion(1, 1);
+  assert.equal(fullyOpen.open, 1);
+  assert.equal(fullyOpen.tear, 0);
+  assert.equal(fullyOpen.titleScale, 1);
 });
 
 test('computePieSlices generates valid SVG arc paths matching segment count', () => {
