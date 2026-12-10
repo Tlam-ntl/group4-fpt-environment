@@ -111,7 +111,7 @@ export function IssueChapter() {
                       key={idx}
                       type="button"
                       onClick={() => setCurrentIndex(idx)}
-                      className={`h-1.5 transition-all cursor-pointer ${
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
                         currentIndex === idx
                           ? 'bg-[#1F3FB0] w-4'
                           : 'bg-[rgba(20,20,20,0.25)] hover:bg-[rgba(20,20,20,0.45)] w-1.5'
