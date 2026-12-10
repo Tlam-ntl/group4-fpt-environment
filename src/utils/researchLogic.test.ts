@@ -5,6 +5,11 @@ import {
   smoothstep,
   shortestChapterDelta,
   parseVideoEmbedUrl,
+  extractGoogleDriveFileId,
+  toGoogleDriveEmbedUrl,
+  createDriveVideoItem,
+  removeDriveVideoItem,
+  parseDriveLinksFile,
   computePieSlices,
   updateContributionEntry,
   type ContributionEntry,
@@ -62,6 +67,89 @@ test('parseVideoEmbedUrl rejects unsafe or empty URLs', () => {
   assert.equal(parseVideoEmbedUrl('').kind, 'invalid');
   assert.equal(parseVideoEmbedUrl('javascript:alert(1)').kind, 'invalid');
   assert.equal(parseVideoEmbedUrl('not a url').kind, 'invalid');
+});
+
+test('extractGoogleDriveFileId recognizes /file/d/, open?id=, uc?id=, and raw FILE_ID', () => {
+  const sampleId = '1aBcDeFgHiJkLmNoPqRsTuVwXyZ012345';
+  assert.equal(
+    extractGoogleDriveFileId(`https://drive.google.com/file/d/${sampleId}/view?usp=sharing`),
+    sampleId
+  );
+  assert.equal(
+    extractGoogleDriveFileId(`https://drive.google.com/u/0/file/d/${sampleId}/preview`),
+    sampleId
+  );
+  assert.equal(
+    extractGoogleDriveFileId(`https://drive.google.com/open?id=${sampleId}`),
+    sampleId
+  );
+  assert.equal(
+    extractGoogleDriveFileId(`https://drive.google.com/uc?export=download&id=${sampleId}`),
+    sampleId
+  );
+  assert.equal(extractGoogleDriveFileId(sampleId), sampleId);
+  assert.equal(
+    toGoogleDriveEmbedUrl(sampleId),
+    `https://drive.google.com/file/d/${sampleId}/preview`
+  );
+
+  assert.equal(extractGoogleDriveFileId(''), null);
+  assert.equal(extractGoogleDriveFileId('not a url'), null);
+  assert.equal(extractGoogleDriveFileId('invalid-link'), null);
+  assert.equal(extractGoogleDriveFileId('https://example.com/file/d/123456789012/view'), null);
+  assert.equal(extractGoogleDriveFileId('javascript:alert(1)'), null);
+});
+
+test('createDriveVideoItem auto-numbers titles and removeDriveVideoItem deletes cleanly', () => {
+  const first = createDriveVideoItem(
+    'https://drive.google.com/open?id=1AbCdEfGhIjK12345',
+    '',
+    [],
+    'Video phỏng vấn'
+  );
+  assert.ok(first.item);
+  assert.equal(first.item.title, 'Video phỏng vấn 1');
+  assert.equal(first.item.embedUrl, 'https://drive.google.com/file/d/1AbCdEfGhIjK12345/preview');
+
+  const second = createDriveVideoItem(
+    '1ZyXwVuTsRqPoNmLkJiHg',
+    'Phỏng vấn nhóm 4',
+    [first.item],
+    'Video phỏng vấn'
+  );
+  assert.ok(second.item);
+  assert.equal(second.item.title, 'Phỏng vấn nhóm 4');
+
+  const afterRemove = removeDriveVideoItem([first.item, second.item], first.item.id);
+  assert.equal(afterRemove.length, 1);
+  assert.equal(afterRemove[0].id, second.item.id);
+
+  const invalid = createDriveVideoItem('bad link', '', [], 'Video');
+  assert.equal(invalid.item, undefined);
+  assert.ok(invalid.error);
+});
+
+test('parseDriveLinksFile extracts multiple Drive links/IDs and skips comments or invalid lines', () => {
+  const raw = `
+# Comment line
+https://drive.google.com/file/d/1AbCdEfGhIjK12345/view?usp=sharing
+invalid-line
+  https://drive.google.com/open?id=1ZyXwVuTsRqPoNmLk12
+Video 3 | https://drive.google.com/uc?id=1PqRsTuVwXyZ67890123
+1AbCdEfGhIjK12345
+1MnOpQrStUvWxYz987654
+`;
+  const parsed = parseDriveLinksFile(raw);
+  assert.equal(parsed.length, 4);
+  assert.deepEqual(
+    parsed.map((x) => x.embedUrl),
+    [
+      'https://drive.google.com/file/d/1AbCdEfGhIjK12345/preview',
+      'https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLk12/preview',
+      'https://drive.google.com/file/d/1PqRsTuVwXyZ67890123/preview',
+      'https://drive.google.com/file/d/1MnOpQrStUvWxYz987654/preview',
+    ]
+  );
 });
 
 test('computePieSlices generates valid SVG arc paths matching segment count', () => {

@@ -109,12 +109,12 @@ export function parseVideoEmbedUrl(rawInput: string): VideoEmbedResult {
     }
   }
 
-  if (host === 'drive.google.com') {
-    const driveMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (driveMatch) {
+  if (host === 'drive.google.com' || host === 'docs.google.com') {
+    const fileId = extractGoogleDriveFileId(trimmed);
+    if (fileId) {
       return {
         kind: 'iframe',
-        embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+        embedUrl: toGoogleDriveEmbedUrl(fileId),
         provider: 'Google Drive',
       };
     }
@@ -129,6 +129,152 @@ export function parseVideoEmbedUrl(rawInput: string): VideoEmbedResult {
     embedUrl: trimmed,
     provider: 'External Embed',
   };
+}
+
+export interface DriveVideoItem {
+  id: string;
+  fileId: string;
+  title: string;
+  embedUrl: string;
+  addedAt: number;
+}
+
+const DRIVE_URL_FILE_ID_PATTERN = /^[a-zA-Z0-9_-]{10,80}$/;
+const DRIVE_RAW_FILE_ID_PATTERN = /^[a-zA-Z0-9_-]{20,80}$/;
+
+export function extractGoogleDriveFileId(rawInput: string): string | null {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return null;
+
+  // Allow pasting a raw Google Drive FILE_ID directly (Google Drive IDs are 20+ chars)
+  if (DRIVE_RAW_FILE_ID_PATTERN.test(trimmed)) {
+    return trimmed;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    // Also support scheme-less drive links like drive.google.com/file/d/ID/view
+    if (/^(?:drive|docs)\.google\.com\//i.test(trimmed)) {
+      try {
+        parsed = new URL(`https://${trimmed}`);
+      } catch {
+        return null;
+      }
+    } else {
+      return null;
+    }
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return null;
+  }
+
+  const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+  const isGoogleDriveHost =
+    host === 'drive.google.com' ||
+    host === 'docs.google.com' ||
+    host === 'drive.usercontent.google.com';
+
+  if (!isGoogleDriveHost) {
+    return null;
+  }
+
+  // Pattern 1: /file/d/FILE_ID/... or /u/0/file/d/FILE_ID/...
+  const pathMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]{10,80})/);
+  if (pathMatch) {
+    return pathMatch[1];
+  }
+
+  // Pattern 2: open?id=FILE_ID, uc?id=FILE_ID, uc?export=download&id=FILE_ID, thumbnail?id=FILE_ID
+  const idParam = parsed.searchParams.get('id');
+  if (idParam && DRIVE_URL_FILE_ID_PATTERN.test(idParam.trim())) {
+    return idParam.trim();
+  }
+
+  return null;
+}
+
+export function toGoogleDriveEmbedUrl(fileId: string): string {
+  return `https://drive.google.com/file/d/${fileId.trim()}/preview`;
+}
+
+export function nextDriveVideoTitle(
+  existingItems: Pick<DriveVideoItem, 'title'>[],
+  defaultPrefix = 'Video'
+): string {
+  const escaped = defaultPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`^${escaped}\\s+(\\d+)$`, 'i');
+  let maxNumber = existingItems.length;
+  for (const item of existingItems) {
+    const match = item.title.trim().match(pattern);
+    if (match) {
+      const n = Number.parseInt(match[1], 10);
+      if (Number.isFinite(n) && n > maxNumber) {
+        maxNumber = n;
+      }
+    }
+  }
+  return `${defaultPrefix} ${maxNumber + 1}`;
+}
+
+export function createDriveVideoItem(
+  rawLinkOrId: string,
+  customTitle: string,
+  existingItems: DriveVideoItem[],
+  defaultPrefix = 'Video'
+): { item?: DriveVideoItem; error?: string } {
+  const fileId = extractGoogleDriveFileId(rawLinkOrId);
+  if (!fileId) {
+    return {
+      error:
+        'Link hoặc FILE_ID Google Drive không hợp lệ. Hỗ trợ /file/d/ID/view, open?id=ID, uc?id=ID hoặc dán thẳng ID.',
+    };
+  }
+
+  const title = customTitle.trim() || nextDriveVideoTitle(existingItems, defaultPrefix);
+  return {
+    item: {
+      id: `${fileId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      fileId,
+      title,
+      embedUrl: toGoogleDriveEmbedUrl(fileId),
+      addedAt: Date.now(),
+    },
+  };
+}
+
+export function removeDriveVideoItem(items: DriveVideoItem[], id: string): DriveVideoItem[] {
+  return items.filter((item) => item.id !== id);
+}
+
+export interface ParsedDriveVideoEntry {
+  fileId: string;
+  embedUrl: string;
+}
+
+export function parseDriveLinksFile(rawContent: string): ParsedDriveVideoEntry[] {
+  const entries: ParsedDriveVideoEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const rawLine of rawContent.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    // Support optional "Title | https://drive.google.com/..." or just link / FILE_ID
+    const candidate = line.includes('|') ? line.slice(line.indexOf('|') + 1).trim() : line;
+    const fileId = extractGoogleDriveFileId(candidate);
+    if (!fileId || seen.has(fileId)) continue;
+
+    seen.add(fileId);
+    entries.push({
+      fileId,
+      embedUrl: toGoogleDriveEmbedUrl(fileId),
+    });
+  }
+
+  return entries;
 }
 
 export interface ChartSegment {

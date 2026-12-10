@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import page4DriveLinksRaw from '../../../drive-links/trang-4-interview.txt?raw';
 import { SURVEY_CHARTS, type SurveyChartItem } from '../../data/researchData';
 import { computePieSlices } from '../../utils/researchLogic';
-import { VideoSlotCard } from '../VideoSlotCard';
+import { DriveVideoPlayer } from '../DriveVideoPlayer';
 
 function EditorialDonutChart({ chart }: { chart: SurveyChartItem }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -169,14 +170,10 @@ export function FindingsChapter() {
         <div className="rise chapter-section pb-4 border-b border-[rgba(20,20,20,0.18)]">
           <span className="chapter-kicker">Interview Video</span>
 
-          <VideoSlotCard
+          <DriveVideoPlayer
             testId="interview-video-slot"
-            storageKey="group4_interview_video_url"
-            localVideoPath="./videos/trang-4-interview/interview.mp4"
-            folderGuide="public/videos/trang-4-interview/interview.mp4"
-            defaultUrl="https://www.youtube.com/embed/6RGo590Fm6c"
-            title="Group 4 — E-Waste Research Student Interview Video"
-            caption="Phỏng vấn sâu sinh viên: Nhận thức & thói quen xử lý rác thải điện tử"
+            rawLinksContent={page4DriveLinksRaw}
+            titlePrefix="Interview Video"
           />
         </div>
       </div>

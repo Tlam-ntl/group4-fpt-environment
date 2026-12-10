@@ -1,20 +1,17 @@
-import { VideoSlotCard } from '../VideoSlotCard';
+import page6DriveLinksRaw from '../../../drive-links/trang-6-documentary.txt?raw';
+import { DriveVideoPlayer } from '../DriveVideoPlayer';
 
 export function ProductsChapter() {
   return (
     <>
       <div className="mask">
         <div className="rise chapter-section">
-          <span className="chapter-kicker">Documentary Video Slot</span>
+          <span className="chapter-kicker">Documentary Video</span>
 
-          <VideoSlotCard
+          <DriveVideoPlayer
             testId="documentary-video-slot"
-            storageKey="group4_documentary_video_url"
-            localVideoPath="./videos/trang-6-documentary/documentary.mp4"
-            folderGuide="public/videos/trang-6-documentary/documentary.mp4"
-            defaultUrl="https://www.youtube.com/embed/6RGo590Fm6c"
-            title="Group 4 — E-Waste Research Documentary Video"
-            caption="Phim tài liệu phóng sự: Thực trạng & tác hại của rác thải điện tử"
+            rawLinksContent={page6DriveLinksRaw}
+            titlePrefix="Documentary Video"
           />
         </div>
       </div>
