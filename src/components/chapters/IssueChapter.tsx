@@ -36,7 +36,15 @@ export function IssueChapter() {
       setCurrentIndex((prev) => (prev + 1) % EWASTE_IMAGES.length);
     }, 3500);
     return () => clearInterval(timer);
-  }, []);
+  }, [currentIndex]);
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) => (prev - 1 + EWASTE_IMAGES.length) % EWASTE_IMAGES.length);
+  };
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % EWASTE_IMAGES.length);
+  };
 
   const currentItem = EWASTE_IMAGES[currentIndex];
 
@@ -71,22 +79,60 @@ export function IssueChapter() {
               alt={currentItem.caption}
               className="w-full h-full object-cover transition-opacity duration-700 ease-in-out"
             />
-            <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-xs px-4 py-2 text-white flex items-center justify-between">
-              <span className="font-['Newsreader',Georgia,serif] italic text-[13px]">
+            <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-xs px-4 py-2 text-white flex items-center justify-between gap-3">
+              <span className="font-['Newsreader',Georgia,serif] italic text-[13px] truncate">
                 {currentItem.caption}
               </span>
-              <div className="flex items-center gap-1.5">
-                {EWASTE_IMAGES.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCurrentIndex(idx)}
-                    className={`w-2 h-2 rounded-full transition-all ${
-                      currentIndex === idx ? 'bg-white w-4' : 'bg-white/50'
-                    }`}
-                    aria-label={`Go to slide ${idx + 1}`}
-                  />
-                ))}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="w-5 h-5 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+                  aria-label="Previous image"
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M7.5 2.5L4 6L7.5 9.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {EWASTE_IMAGES.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`h-2 rounded-full transition-all ${
+                        currentIndex === idx ? 'bg-white w-4' : 'bg-white/50 w-2'
+                      }`}
+                      aria-label={`Go to slide ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="w-5 h-5 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+                  aria-label="Next image"
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M4.5 2.5L8 6L4.5 9.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
