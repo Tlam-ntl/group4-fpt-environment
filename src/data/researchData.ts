@@ -188,7 +188,7 @@ export const RESEARCH_METHODS_OVERVIEW = {
   scope: 'FPT University Students (Undergraduate cohorts across campus & dormitories)',
   sampleSize: '43 Survey Responses + Follow-up Qualitative Interviews',
   collectionExplanation:
-    'Data was collected in two complementary stages. First, a structured Google Forms survey ("Rác thải công nghệ") gathered 43 quantitative responses via peer networks (86%), official university channels (7%), and TikTok (7%) to map which items students discard or hoard, replacement frequency, and preferred disposal strategies. Second, five semi-structured interview questions probed students’ mental associations with e-waste, concrete disposal habits over the past year, awareness of local/campus collection points, behavioral barriers, and campus facilities that would encourage proper recycling.',
+    'Data was collected in two complementary stages. First, a structured Google Forms survey ("Rác thải công nghệ") gathered 43 quantitative responses via peer networks (86%), official university channels (7%), and TikTok (7%) to map which items students discard or hoard, replacement frequency, and preferred disposal strategies. Second, five semi-structured interview questions probed students’ mental associations with e-waste, concrete disposal habits over the past year, awareness of campus collection points, behavioral barriers, and campus facilities that would encourage proper recycling.',
 };
 
 export const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
@@ -357,7 +357,7 @@ export const DEFAULT_CONTRIBUTION_LOG: ContributionEntry[] = [
     id: 'an',
     name: 'Nguyễn Quý Kỳ An',
     role: 'Team Leader',
-    tasks: '',
+    tasks: 'Organizing the group, managing time, and writing the documentary script.',
     deliverable: 'Research framing, team coordination & final synthesis',
     status: 'In Progress',
   },
@@ -365,7 +365,7 @@ export const DEFAULT_CONTRIBUTION_LOG: ContributionEntry[] = [
     id: 'lam',
     name: 'Nguyễn Thái Lâm',
     role: 'Member',
-    tasks: '',
+    tasks: "Creating and managing the group's website; editing the interview and documentary videos.",
     deliverable: 'Survey design, chart data & digital presentation',
     status: 'In Progress',
   },
@@ -373,7 +373,7 @@ export const DEFAULT_CONTRIBUTION_LOG: ContributionEntry[] = [
     id: 'long',
     name: 'Nguyễn Đức Long',
     role: 'Member',
-    tasks: '',
+    tasks: 'Designing survey and interview questions, and managing data.',
     deliverable: 'Field observations & student interview recordings',
     status: 'In Progress',
   },
@@ -381,7 +381,7 @@ export const DEFAULT_CONTRIBUTION_LOG: ContributionEntry[] = [
     id: 'dung',
     name: 'Nguyễn Tiến Dũng',
     role: 'Member',
-    tasks: '',
+    tasks: 'Synthesizing information and analyzing collected data to write the final report.',
     deliverable: 'Literature references, appendices & documentary cut',
     status: 'In Progress',
   },

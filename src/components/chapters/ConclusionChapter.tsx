@@ -7,7 +7,7 @@ import {
 } from '../../data/researchData';
 import { updateContributionEntry, type ContributionEntry } from '../../utils/researchLogic';
 
-const CONTRIBUTION_STORAGE_KEY = 'fptu-ewaste-contribution-log-v1';
+const CONTRIBUTION_STORAGE_KEY = 'fptu-ewaste-contribution-log-v2';
 
 export function ConclusionChapter() {
   const [entries, setEntries] = useState<ContributionEntry[]>(() => {
